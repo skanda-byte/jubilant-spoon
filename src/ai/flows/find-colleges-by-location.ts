@@ -88,20 +88,18 @@ const findCollegesByLocationFlow = ai.defineFlow(
     outputSchema: FindCollegesByLocationOutputSchema,
   },
   async (input) => {
-    // Step 1: Convert coordinates to a location string.
     const [lat, lon] = input.userLocation.split(',').map(s => parseFloat(s.trim()));
-    const city = await getCityFromCoordsTool({ latitude: lat, longitude: lon });
+    const locationString = await getCityFromCoordsTool({ latitude: lat, longitude: lon });
 
-    if (!city || city === 'Unknown Location') {
+    if (!locationString || locationString === 'Unknown Location') {
       return { colleges: [], searchQuery: 'your current location' };
     }
 
-    // Step 2: Use the determined location to find colleges.
-    const collegeNames = await findCollegesByLocationTool({ location: city });
+    const collegeNames = await findCollegesByLocationTool({ location: locationString });
 
     return {
       colleges: collegeNames,
-      searchQuery: city,
+      searchQuery: locationString,
     };
   }
 );
