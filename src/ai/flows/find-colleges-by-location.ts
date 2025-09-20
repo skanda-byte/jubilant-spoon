@@ -5,101 +5,45 @@
  * - findCollegesByLocation - Finds colleges near a given location string.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { colleges } from '@/lib/data';
-import {
-  FindCollegesByLocationInputSchema,
-  type FindCollegesByLocationInput,
-  FindCollegesByLocationOutputSchema,
-  type FindCollegesByLocationOutput,
-} from '@/ai/schemas/find-colleges-by-location';
-import NodeGeocoder from 'node-geocoder';
+import { colleges, type College } from '@/lib/data';
+import { getDistance } from 'geolib';
 
-const geocoder = NodeGeocoder({
-  provider: 'openstreetmap',
-});
+// Search radius in meters (e.g., 150 miles)
+const SEARCH_RADIUS = 150 * 1609.34; 
 
-const getCityFromCoordsTool = ai.defineTool(
-  {
-    name: 'getCityFromCoords',
-    description:
-      'Get the city and state/country from latitude and longitude coordinates.',
-    inputSchema: z.object({
-      latitude: z.number().describe('The latitude.'),
-      longitude: z.number().describe('The longitude.'),
-    }),
-    outputSchema: z.string(),
-  },
-  async (input) => {
-    try {
-      const res = await geocoder.reverse({
-        lat: input.latitude,
-        lon: input.longitude,
-      });
-      if (res.length > 0) {
-        const { city, state, country } = res[0];
-        // Return a flexible string for better matching
-        return `${city}, ${state}, ${country}`;
-      }
-      return 'Unknown Location';
-    } catch (error) {
-      console.error('Geocoding error:', error);
-      return 'Unknown Location';
-    }
-  }
-);
+interface FindCollegesByLocationInput {
+  userLocation: string; // "latitude,longitude"
+}
 
-const findCollegesByLocationTool = ai.defineTool(
-  {
-    name: 'findCollegesByLocation',
-    description: 'Get a list of colleges near a specific location.',
-    inputSchema: z.object({
-      location: z
-        .string()
-        .describe('The city, state, or country to search for colleges in.'),
-    }),
-    outputSchema: z.array(z.string()),
-  },
-  async (input) => {
-    const searchTerms = input.location.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
-    if (searchTerms.length === 0) return [];
-    
-    return colleges
-      .filter((college) => {
-        const collegeLocation = college.location.toLowerCase();
-        // Check if any of the search terms (city, state, country) are included in the college's location
-        return searchTerms.some(term => collegeLocation.includes(term));
-      })
-      .map((college) => college.name);
-  }
-);
+interface FindCollegesByLocationOutput {
+  colleges: College[];
+  searchQuery: string;
+}
 
 export async function findCollegesByLocation(
   input: FindCollegesByLocationInput
 ): Promise<FindCollegesByLocationOutput> {
-  return findCollegesByLocationFlow(input);
-}
+  const [latitude, longitude] = input.userLocation
+    .split(',')
+    .map(s => parseFloat(s.trim()));
 
-const findCollegesByLocationFlow = ai.defineFlow(
-  {
-    name: 'findCollegesByLocationFlow',
-    inputSchema: FindCollegesByLocationInputSchema,
-    outputSchema: FindCollegesByLocationOutputSchema,
-  },
-  async (input) => {
-    const [lat, lon] = input.userLocation.split(',').map(s => parseFloat(s.trim()));
-    const locationString = await getCityFromCoordsTool({ latitude: lat, longitude: lon });
-
-    if (!locationString || locationString === 'Unknown Location') {
-      return { colleges: [], searchQuery: 'your current location' };
-    }
-
-    const collegeNames = await findCollegesByLocationTool({ location: locationString });
-
-    return {
-      colleges: collegeNames,
-      searchQuery: locationString,
-    };
+  if (isNaN(latitude) || isNaN(longitude)) {
+    throw new Error('Invalid user location format. Expected "latitude,longitude".');
   }
-);
+
+  const userCoords = { latitude, longitude };
+
+  const nearbyColleges = colleges.filter((college) => {
+    const collegeCoords = {
+      latitude: college.latitude,
+      longitude: college.longitude,
+    };
+    const distance = getDistance(userCoords, collegeCoords);
+    return distance <= SEARCH_RADIUS;
+  });
+
+  return {
+    colleges: nearbyColleges,
+    searchQuery: 'your current location',
+  };
+}

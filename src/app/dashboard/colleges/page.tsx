@@ -54,8 +54,7 @@ export default function CollegesPage() {
             variant: 'destructive',
           });
         } else if (result.colleges) {
-            const foundColleges = allColleges.filter(c => result.colleges!.includes(c.name));
-            setNearbyColleges(foundColleges);
+            setNearbyColleges(result.colleges);
             setLocationSearchQuery(result.searchQuery || 'your area');
         }
         setLocationLoading(false);
@@ -124,7 +123,7 @@ export default function CollegesPage() {
        {locationSearchQuery && (
         <Alert>
           <Sparkles className="h-4 w-4" />
-          <AlertTitle>Showing AI-powered results!</AlertTitle>
+          <AlertTitle>Showing colleges near you!</AlertTitle>
           <AlertDescription>
             Displaying colleges found in and around {locationSearchQuery}. <Button variant="link" className="p-0 h-auto" onClick={() => { setNearbyColleges(null); setLocationSearchQuery(null); }}>Clear results</Button>
           </AlertDescription>

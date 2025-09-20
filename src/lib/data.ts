@@ -2,6 +2,8 @@ export type College = {
   id: string;
   name: string;
   location: string;
+  latitude: number;
+  longitude: number;
   description: string;
   courses: string[];
   faculty: { name: string; department: string }[];
@@ -15,6 +17,8 @@ export const colleges: College[] = [
     id: '1',
     name: 'Northwood University',
     location: 'Cedar Hill, TX',
+    latitude: 32.5896,
+    longitude: -96.9589,
     description: 'A leading university in business and technology, offering innovative programs and a vibrant campus life. Known for its strong industry connections and high graduate employment rate.',
     courses: ['Computer Science', 'Business Administration', 'Marketing', 'Data Science', 'Cybersecurity'],
     faculty: [
@@ -35,6 +39,8 @@ export const colleges: College[] = [
     id: '2',
     name: 'Westbrook College',
     location: 'Oak Brook, IL',
+    latitude: 41.8389,
+    longitude: -87.9542,
     description: 'A liberal arts college renowned for its programs in humanities and social sciences. Fosters a close-knit community and critical thinking skills.',
     courses: ['History', 'Political Science', 'English Literature', 'Sociology', 'Fine Arts'],
     faculty: [
@@ -55,6 +61,8 @@ export const colleges: College[] = [
     id: '3',
     name: 'Summit Institute of Technology',
     location: 'Golden, CO',
+    latitude: 39.7555,
+    longitude: -105.2211,
     description: 'A premier institution for engineering and applied sciences. Summit Tech is at the forefront of research and innovation.',
     courses: ['Mechanical Engineering', 'Aerospace Engineering', 'Chemical Engineering', 'Physics', 'Robotics'],
     faculty: [
@@ -75,6 +83,8 @@ export const colleges: College[] = [
     id: '4',
     name: 'Lakeside Arts Academy',
     location: 'Portland, OR',
+    latitude: 45.5152,
+    longitude: -122.6784,
     description: 'A specialized college for the performing and visual arts. Lakeside offers conservatory-style training with a focus on creative expression.',
     courses: ['Graphic Design', 'Film Production', 'Theater', 'Music Composition', 'Photography'],
     faculty: [
@@ -95,6 +105,8 @@ export const colleges: College[] = [
     id: '5',
     name: 'Bayview Environmental College',
     location: 'San Rafael, CA',
+    latitude: 37.9735,
+    longitude: -122.5311,
     description: 'Dedicated to environmental science and sustainability, Bayview offers unique hands-on learning experiences in a stunning natural setting.',
     courses: ['Environmental Science', 'Marine Biology', 'Sustainable Agriculture', 'Conservation', 'Climate Studies'],
     faculty: [
@@ -115,6 +127,8 @@ export const colleges: College[] = [
     id: '6',
     name: 'Metropolis Business School',
     location: 'New York, NY',
+    latitude: 40.7128,
+    longitude: -74.0060,
     description: 'Located in the heart of the financial world, MBS is the ultimate training ground for future leaders in finance, consulting, and entrepreneurship.',
     courses: ['Finance', 'Management Consulting', 'Entrepreneurship', 'International Business', 'Economics'],
     faculty: [
@@ -135,6 +149,8 @@ export const colleges: College[] = [
     id: '7',
     name: 'Vellore Institute of Technology',
     location: 'Vellore, Tamil Nadu, India',
+    latitude: 12.9165,
+    longitude: 79.1325,
     description: 'A premier private engineering institute in India, known for its rigorous academics, research focus, and diverse student body.',
     courses: ['Computer Science', 'Electronics & Communication', 'Mechanical Engineering', 'Biotechnology', 'Information Technology'],
     faculty: [
@@ -154,6 +170,8 @@ export const colleges: College[] = [
     id: '8',
     name: 'Manipal Academy of Higher Education',
     location: 'Manipal, Karnataka, India',
+    latitude: 13.3525,
+    longitude: 74.783,
     description: 'A leading private university in India, offering a wide range of programs and known for its beautiful campus and international collaborations.',
     courses: ['Medicine (MBBS)', 'Engineering', 'Management (MBA)', 'Communication', 'Hotel Management'],
     faculty: [
@@ -173,6 +191,8 @@ export const colleges: College[] = [
     id: '9',
     name: 'Birla Institute of Technology and Science, Pilani',
     location: 'Pilani, Rajasthan, India',
+    latitude: 28.3588,
+    longitude: 75.5873,
     description: 'An all-India institute for higher education, BITS Pilani is renowned for its flexible academic structure and strong entrepreneurial culture.',
     courses: ['Engineering', 'Pharmacy', 'Economics', 'Physics', 'Biological Sciences'],
     faculty: [
@@ -192,6 +212,8 @@ export const colleges: College[] = [
     id: '10',
     name: 'Ashoka University',
     location: 'Sonipat, Haryana, India',
+    latitude: 28.9881,
+    longitude: 77.1053,
     description: 'A private, non-profit university focused on liberal arts and sciences, aiming to provide a world-class interdisciplinary education.',
     courses: ['Economics', 'Political Science', 'History', 'Psychology', 'Computer Science'],
     faculty: [
