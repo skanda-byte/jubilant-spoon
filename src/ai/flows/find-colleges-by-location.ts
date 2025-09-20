@@ -3,13 +3,17 @@
  * @fileOverview A Genkit flow to find colleges near a specific location.
  *
  * - findCollegesByLocation - Finds colleges near a given location string.
- * - FindCollegesByLocationInput - Input type for findCollegesByLocation.
- * - FindCollegesByLocationOutput - Output type for findCollegesByLocation.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { colleges, College } from '@/lib/data';
+import { colleges } from '@/lib/data';
+import {
+  FindCollegesByLocationInputSchema,
+  type FindCollegesByLocationInput,
+  FindCollegesByLocationOutputSchema,
+  type FindCollegesByLocationOutput,
+} from '@/ai/schemas/find-colleges-by-location';
 
 const findCollegesByLocationTool = ai.defineTool(
   {
@@ -32,16 +36,6 @@ const findCollegesByLocationTool = ai.defineTool(
   }
 );
 
-export const FindCollegesByLocationInputSchema = z.object({
-  userLocation: z.string().describe("The user's current location."),
-});
-export type FindCollegesByLocationInput = z.infer<typeof FindCollegesByLocationInputSchema>;
-
-export const FindCollegesByLocationOutputSchema = z.object({
-  colleges: z.array(z.string()).describe('A list of college names.'),
-  searchQuery: z.string().describe('The location search query used.')
-});
-export type FindCollegesByLocationOutput = z.infer<typeof FindCollegesByLocationOutputSchema>;
 
 export async function findCollegesByLocation(input: FindCollegesByLocationInput): Promise<FindCollegesByLocationOutput> {
     return findCollegesByLocationFlow(input);
