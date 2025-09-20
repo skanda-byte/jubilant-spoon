@@ -39,7 +39,8 @@ const getCityFromCoordsTool = ai.defineTool(
       });
       if (res.length > 0) {
         const { city, state, country } = res[0];
-        return `${city}, ${state || country}`;
+        // Return a flexible string for better matching
+        return `${city}, ${state}, ${country}`;
       }
       return 'Unknown Location';
     } catch (error) {
@@ -56,16 +57,20 @@ const findCollegesByLocationTool = ai.defineTool(
     inputSchema: z.object({
       location: z
         .string()
-        .describe('The city and state/country to search for colleges in.'),
+        .describe('The city, state, or country to search for colleges in.'),
     }),
     outputSchema: z.array(z.string()),
   },
   async (input) => {
-    const lowerCaseLocation = input.location.toLowerCase();
+    const searchTerms = input.location.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    if (searchTerms.length === 0) return [];
+    
     return colleges
-      .filter((college) =>
-        college.location.toLowerCase().includes(lowerCaseLocation)
-      )
+      .filter((college) => {
+        const collegeLocation = college.location.toLowerCase();
+        // Check if any of the search terms (city, state, country) are included in the college's location
+        return searchTerms.some(term => collegeLocation.includes(term));
+      })
       .map((college) => college.name);
   }
 );
@@ -84,7 +89,7 @@ const findCollegesByLocationFlow = ai.defineFlow(
   },
   async (input) => {
     const llmResponse = await ai.generate({
-      prompt: `A user is located at "${input.userLocation}". First, determine the user's city and state/country from these coordinates. Then, find colleges in that location.`,
+      prompt: `A user is located at "${input.userLocation}". First, determine the user's city and state/country from these coordinates. Then, find colleges in that location. If you find a location like "Vellore, Tamil Nadu, India", you can search for "Vellore", "Tamil Nadu", or "India" to find relevant colleges.`,
       tools: [getCityFromCoordsTool, findCollegesByLocationTool],
       model: 'googleai/gemini-2.5-flash',
     });
@@ -93,12 +98,14 @@ const findCollegesByLocationFlow = ai.defineFlow(
       findCollegesByLocationTool.name
     );
 
+    const cityFromCoords = llmResponse.toolRequest?.outputFor(
+        getCityFromCoordsTool.name
+    );
+
     if (toolResponse) {
       return {
         colleges: toolResponse,
-        searchQuery:
-          llmResponse.toolRequest?.inputFor(findCollegesByLocationTool.name)
-            .location || '',
+        searchQuery: cityFromCoords || llmResponse.toolRequest?.inputFor(findCollegesByLocationTool.name).location || '',
       };
     }
 
