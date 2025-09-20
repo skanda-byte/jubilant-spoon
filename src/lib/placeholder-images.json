@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "college-1",
+      "description": "A modern university campus with a large glass building.",
+      "imageUrl": "https://picsum.photos/seed/college1/600/400",
+      "imageHint": "university campus"
+    },
+    {
+      "id": "college-2",
+      "description": "A classic university building with columns and a lawn.",
+      "imageUrl": "https://picsum.photos/seed/college2/600/400",
+      "imageHint": "college building"
+    },
+    {
+      "id": "college-3",
+      "description": "Students studying in a modern library.",
+      "imageUrl": "https://picsum.photos/seed/college3/600/400",
+      "imageHint": "university library"
+    },
+    {
+      "id": "college-4",
+      "description": "A university campus in autumn.",
+      "imageUrl": "https://picsum.photos/seed/college4/600/400",
+      "imageHint": "campus autumn"
+    },
+    {
+      "id": "college-5",
+      "description": "A diverse group of students walking on campus.",
+      "imageUrl": "https://picsum.photos/seed/college5/600/400",
+      "imageHint": "college students"
+    },
+    {
+      "id": "college-6",
+      "description": "An aerial view of a sprawling university campus.",
+      "imageUrl": "https://picsum.photos/seed/college6/600/400",
+      "imageHint": "university aerial"
+    }
+  ]
 }
