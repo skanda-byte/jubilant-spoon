@@ -88,27 +88,20 @@ const findCollegesByLocationFlow = ai.defineFlow(
     outputSchema: FindCollegesByLocationOutputSchema,
   },
   async (input) => {
-    const llmResponse = await ai.generate({
-      prompt: `A user is located at "${input.userLocation}". First, determine the user's city and state/country from these coordinates. Then, find colleges in that location. If you find a location like "Vellore, Tamil Nadu, India", you can search for "Vellore", "Tamil Nadu", or "India" to find relevant colleges.`,
-      tools: [getCityFromCoordsTool, findCollegesByLocationTool],
-      model: 'googleai/gemini-2.5-flash',
-    });
+    // Step 1: Convert coordinates to a location string.
+    const [lat, lon] = input.userLocation.split(',').map(s => parseFloat(s.trim()));
+    const city = await getCityFromCoordsTool({ latitude: lat, longitude: lon });
 
-    const toolResponse = llmResponse.toolRequest?.outputFor(
-      findCollegesByLocationTool.name
-    );
-
-    const cityFromCoords = llmResponse.toolRequest?.outputFor(
-        getCityFromCoordsTool.name
-    );
-
-    if (toolResponse) {
-      return {
-        colleges: toolResponse,
-        searchQuery: cityFromCoords || llmResponse.toolRequest?.inputFor(findCollegesByLocationTool.name).location || '',
-      };
+    if (!city || city === 'Unknown Location') {
+      return { colleges: [], searchQuery: 'your current location' };
     }
 
-    return { colleges: [], searchQuery: '' };
+    // Step 2: Use the determined location to find colleges.
+    const collegeNames = await findCollegesByLocationTool({ location: city });
+
+    return {
+      colleges: collegeNames,
+      searchQuery: city,
+    };
   }
 );
