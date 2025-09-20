@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import {
   Card,
   CardContent,
@@ -44,7 +44,7 @@ function SubmitButton() {
 }
 
 export default function ProfilePage() {
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     getCareerRecommendationsAction,
     initialState
   );
