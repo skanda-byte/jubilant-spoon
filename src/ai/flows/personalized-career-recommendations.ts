@@ -26,11 +26,16 @@ export type PersonalizedCareerRecommendationsInput = z.infer<
   typeof PersonalizedCareerRecommendationsInputSchema
 >;
 
+const CareerPathSchema = z.object({
+  name: z.string().describe('The name of the career path.'),
+  description: z.string().describe('A brief description of the career path.'),
+});
+
 const PersonalizedCareerRecommendationsOutputSchema = z.object({
   careerPaths: z
-    .string()
+    .array(CareerPathSchema)
     .describe(
-      'A comma-separated list of personalized career path recommendations based on the user profile.'
+      'A list of personalized career path recommendations based on the user profile.'
     ),
 });
 export type PersonalizedCareerRecommendationsOutput = z.infer<
@@ -49,7 +54,7 @@ const prompt = ai.definePrompt({
   output: {schema: PersonalizedCareerRecommendationsOutputSchema},
   prompt: `You are a career counselor who provides personalized career path recommendations based on a user's profile.
 
-  Based on the following information, provide a comma-separated list of career paths that align with their background and aspirations.
+  Based on the following information, provide a list of career paths that align with their background and aspirations. For each path, provide a name and a short description.
 
   Education: {{{education}}}
   Skills: {{{skills}}}

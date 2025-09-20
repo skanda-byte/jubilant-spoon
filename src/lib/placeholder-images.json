@@ -35,6 +35,30 @@
       "description": "An aerial view of a sprawling university campus.",
       "imageUrl": "https://picsum.photos/seed/college6/600/400",
       "imageHint": "university aerial"
+    },
+    {
+      "id": "college-7",
+      "description": "VIT Vellore campus building.",
+      "imageUrl": "https://picsum.photos/seed/college7/600/400",
+      "imageHint": "indian university"
+    },
+    {
+      "id": "college-8",
+      "description": "Manipal University campus building.",
+      "imageUrl": "https://picsum.photos/seed/college8/600/400",
+      "imageHint": "college india"
+    },
+    {
+      "id": "college-9",
+      "description": "BITS Pilani campus clock tower.",
+      "imageUrl": "https://picsum.photos/seed/college9/600/400",
+      "imageHint": "BITS Pilani"
+    },
+    {
+      "id": "college-10",
+      "description": "Ashoka University modern campus.",
+      "imageUrl": "https://picsum.photos/seed/college10/600/400",
+      "imageHint": "modern university"
     }
   ]
 }

@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormState, useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -8,18 +8,19 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { getCareerRecommendationsAction } from "@/lib/actions";
-import { useEffect, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { Lightbulb, Loader2, Zap } from "lucide-react";
+} from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { getCareerRecommendationsAction } from '@/lib/actions';
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Lightbulb, Loader2, Zap } from 'lucide-react';
+import type { PersonalizedCareerRecommendationsOutput } from '@/ai/flows/personalized-career-recommendations';
 
 const initialState = {
-  message: "",
-  recommendations: [],
+  message: '',
+  recommendations: undefined,
   errors: undefined,
 };
 
@@ -48,20 +49,22 @@ export default function ProfilePage() {
     initialState
   );
   const { toast } = useToast();
-  const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [recommendations, setRecommendations] = useState<
+    PersonalizedCareerRecommendationsOutput['careerPaths']
+  >([]);
 
   useEffect(() => {
-    if (state.message === "success" && state.recommendations) {
-      setRecommendations(state.recommendations);
+    if (state.message === 'success' && state.recommendations) {
+      setRecommendations(state.recommendations.careerPaths);
       toast({
-        title: "Success!",
-        description: "Your personalized career recommendations are ready.",
+        title: 'Success!',
+        description: 'Your personalized career recommendations are ready.',
       });
-    } else if (state.message && state.message !== "success") {
+    } else if (state.message && state.message !== 'success') {
       toast({
-        title: "Error",
+        title: 'Error',
         description: state.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     }
   }, [state, toast]);
@@ -74,7 +77,8 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle>Your Profile</CardTitle>
               <CardDescription>
-                Tell us about yourself to get personalized career recommendations.
+                Tell us about yourself to get personalized career
+                recommendations.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -84,9 +88,12 @@ export default function ProfilePage() {
                   id="education"
                   name="education"
                   placeholder="e.g., Bachelor's in Computer Science"
+                  defaultValue="Bachelor's in Computer Science"
                 />
                 {state.errors?.education && (
-                  <p className="text-sm text-destructive">{state.errors.education[0]}</p>
+                  <p className="text-sm text-destructive">
+                    {state.errors.education[0]}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -95,9 +102,12 @@ export default function ProfilePage() {
                   id="skills"
                   name="skills"
                   placeholder="e.g., Python, Project Management, Public Speaking"
+                  defaultValue="Python, Team Leadership, SQL"
                 />
-                 {state.errors?.skills && (
-                  <p className="text-sm text-destructive">{state.errors.skills[0]}</p>
+                {state.errors?.skills && (
+                  <p className="text-sm text-destructive">
+                    {state.errors.skills[0]}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
@@ -106,9 +116,12 @@ export default function ProfilePage() {
                   id="interests"
                   name="interests"
                   placeholder="e.g., Technology, Healthcare, Creative Arts"
+                  defaultValue="Technology, Artificial Intelligence, Gaming"
                 />
                 {state.errors?.interests && (
-                  <p className="text-sm text-destructive">{state.errors.interests[0]}</p>
+                  <p className="text-sm text-destructive">
+                    {state.errors.interests[0]}
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -124,23 +137,30 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle>AI-Powered Career Recommendations</CardTitle>
             <CardDescription>
-              Based on your profile, here are some career paths you might excel in.
+              Based on your profile, here are some career paths you might excel
+              in.
             </CardDescription>
           </CardHeader>
           <CardContent>
             {recommendations.length > 0 ? (
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {recommendations.map((rec, index) => (
-                  <li key={index} className="flex items-start gap-3">
+                  <li key={index} className="flex items-start gap-4">
                     <Lightbulb className="mt-1 h-5 w-5 flex-shrink-0 text-amber-500" />
-                    <span className="text-base font-medium">{rec}</span>
+                    <div>
+                      <p className="font-semibold">{rec.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {rec.description}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/50 p-12 text-center">
                 <p className="text-muted-foreground">
-                  Your recommended career paths will appear here once you fill out your profile.
+                  Your recommended career paths will appear here once you fill
+                  out your profile.
                 </p>
               </div>
             )}
